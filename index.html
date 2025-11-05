@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Физика 7 класс — Измерение объёма тел правильной и неправильной формы</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind (конфиг до CDN) -->
+  <script>
+    window.tailwind = { config: {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins','ui-sans-serif','system-ui'] },
+          colors: {
+            neon: { cyan: '#22d3ee', blue: '#60a5fa', dark: '#0b1220' }
+          },
+          boxShadow: {
+            'neon-cyan': '0 0 8px #22d3ee, 0 0 18px #22d3ee55',
+            'neon-blue': '0 0 8px #60a5fa, 0 0 18px #60a5fa55',
+          }
+        }
+      }
+    }};
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root{ --glow1: 0 0 8px #22d3ee, 0 0 24px #22d3ee55; --glow2: 0 0 8px #60a5fa, 0 0 24px #60a5fa55; }
+    html,body{ background:#0a0f1a; }
+    .glass{ background: linear-gradient(180deg, #0d1628aa, #0b1322aa); backdrop-filter: blur(8px); border: 1px solid #22d3ee55; }
+    .neon-text{ text-shadow: 0 0 6px #22d3ee, 0 0 14px #22d3ee55; }
+    .neon-btn:hover { box-shadow: var(--glow1); transform: translateY(-1px); }
+    svg text{ font-family: Poppins, system-ui, sans-serif; }
+
+    /* Изометрическая сетка (A) */
+    .iso-bg{
+      background:
+        linear-gradient(150deg, #22d3ee22 1px, transparent 1px) 0 0/26px 26px,
+        linear-gradient(30deg,  #22d3ee22 1px, transparent 1px) 0 0/26px 26px,
+        linear-gradient(90deg,  #22d3ee22 1px, transparent 1px) 0 0/26px 26px;
+      position: relative;
+    }
+    .iso-bg:before{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(60% 60% at 20% 10%, #22d3ee18, transparent 60%),
+                  radial-gradient(50% 50% at 80% 20%, #60a5fa18, transparent 55%),
+                  radial-gradient(60% 60% at 60% 90%, #22d3ee12, transparent 60%);
+      pointer-events:none;
+    }
+
+    @media print {
+      .no-print{ display:none !important; }
+      *{ box-shadow:none !important; text-shadow:none !important; }
+      body{ background:#fff !important; color:#000 !important; }
+      .glass{ background:#fff !important; border:1px solid #ccc !important; }
+      svg{ filter:none !important; }
+      .iso-bg, .iso-bg:before{ background:none !important; }
+    }
+  </style>
+</head>
+<body class="text-white font-sans">
+
+  <!-- HEADER -->
+  <header class="container mx-auto px-4 py-6">
+    <div class="glass rounded-2xl p-6 shadow-neon-cyan">
+      <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-extrabold neon-text">Измерение объёма тел правильной и неправильной формы</h1>
+          <p class="text-neon-cyan/90">7 класс </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2 py-1 rounded border border-cyan-400/50 text-sm">SVG</span>
+          <span class="px-2 py-1 rounded border border-cyan-400/50 text-sm">ES6+</span>
+          <span class="px-2 py-1 rounded border border-cyan-400/50 text-sm">Tailwind</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-6">
+    <!-- ПАРАМЕТРЫ -->
+    <section class="glass rounded-2xl p-6">
+      <h2 class="text-2xl font-bold mb-3">Параметры и управление</h2>
+      <div class="grid md:grid-cols-5 gap-4 no-print">
+        <div>
+          <label class="text-sm">a (куб/брусок)</label>
+          <input id="ctl-a" type="number" step="0.1" value="5" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+        <div>
+          <label class="text-sm">b (брусок)</label>
+          <input id="ctl-b" type="number" step="0.1" value="3" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+        <div>
+          <label class="text-sm">c (брусок)</label>
+          <input id="ctl-c" type="number" step="0.1" value="2.5" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+        <div>
+          <label class="text-sm">r (цилиндр)</label>
+          <input id="ctl-r" type="number" step="0.1" value="2" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+        <div>
+          <label class="text-sm">h (цилиндр)</label>
+          <input id="ctl-h" type="number" step="0.1" value="10" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-4 mt-4 no-print">
+        <div>
+          <label class="text-sm">V₁ (базовый объём воды, мл)</label>
+          <input id="ctl-v1" type="number" step="1" value="120" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+        <div>
+          <label class="text-sm">V_камешка (полный, мл)</label>
+          <input id="ctl-vstone" type="number" step="1" value="45" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+        <div>
+          <label class="text-sm">Высота мензурки (мл, шкала)</label>
+          <input id="ctl-vmax" type="number" step="10" value="240" class="w-full mt-1 bg-transparent border rounded-lg p-2 border-cyan-400/40">
+        </div>
+        <div class="flex items-end gap-3">
+          <button id="btn-apply" class="neon-btn px-4 py-2 rounded-lg border border-cyan-400/60 w-full">Обновить подписи</button>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap gap-3 no-print">
+        <button id="btn-immersion" class="neon-btn px-4 py-2 rounded-lg border border-blue-400/60">Анимация погружения</button>
+        <button id="btn-reset" class="neon-btn px-4 py-2 rounded-lg border border-cyan-400/60">Сброс</button>
+        <button onclick="window.print()" class="neon-btn px-4 py-2 rounded-lg border border-cyan-400/60">Печать</button>
+      </div>
+      <p class="mt-2 text-neon-cyan">Формулы: куб V = a × a × a; параллелепипед V = a × b × c; цилиндр V = π × r² × h; вытеснение Vₜ = V₂ − V₁.</p>
+    </section>
+
+    <!-- ГАЛЕРЕЯ (с изометрической сеткой A) -->
+    <section class="grid xl:grid-cols-2 gap-6">
+      <!-- КУБ -->
+      <div class="glass rounded-2xl p-6 shadow-neon-cyan iso-bg">
+        <h3 class="text-xl font-bold mb-3">Куб (V = a × a × a)</h3>
+        <svg id="svg-cube" viewBox="0 0 520 360" class="w-full h-auto relative">
+          <defs>
+            <filter id="glowCyan"><feGaussianBlur stdDeviation="2.5" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g stroke="#22d3ee" stroke-width="2.5" fill="none" filter="url(#glowCyan)">
+            <rect x="120" y="100" width="160" height="160" />
+            <rect x="210" y="60" width="160" height="160" opacity="0.6"/>
+            <line x1="120" y1="100" x2="210" y2="60"/>
+            <line x1="280" y1="100" x2="370" y2="60"/>
+            <line x1="120" y1="260" x2="210" y2="220"/>
+            <line x1="280" y1="260" x2="370" y2="220"/>
+          </g>
+          <g stroke="#60a5fa" stroke-width="2" filter="url(#glowCyan)">
+            <line x1="120" y1="280" x2="280" y2="280" />
+            <polygon points="280,280 270,274 270,286" fill="#60a5fa"/>
+            <polygon points="120,280 130,274 130,286" fill="#60a5fa"/>
+          </g>
+          <text id="lbl-cube-a" x="200" y="305" fill="#60a5fa" font-size="18" text-anchor="middle">a = 5 см</text>
+        </svg>
+      </div>
+
+      <!-- БРУСОК -->
+      <div class="glass rounded-2xl p-6 shadow-neon-cyan iso-bg">
+        <h3 class="text-xl font-bold mb-3">Прямоугольный параллелепипед (V = a × b × c)</h3>
+        <svg id="svg-brick" viewBox="0 0 560 360" class="w-full h-auto">
+          <defs>
+            <filter id="glowMix"><feGaussianBlur stdDeviation="2.5" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g stroke="#22d3ee" stroke-width="2.5" fill="none" filter="url(#glowMix)">
+            <polygon points="120,200 330,200 420,160 210,160" />
+            <polygon points="120,200 120,280 330,280 330,200" />
+            <polygon points="330,200 420,160 420,240 330,280" opacity="0.7"/>
+          </g>
+          <g stroke="#60a5fa" stroke-width="2" filter="url(#glowMix)">
+            <line x1="120" y1="300" x2="330" y2="300"/>
+            <polygon points="330,300 320,294 320,306" fill="#60a5fa"/>
+            <polygon points="120,300 130,294 130,306" fill="#60a5fa"/>
+          </g>
+          <text id="lbl-brick-a" x="225" y="322" fill="#60a5fa" font-size="16" text-anchor="middle">a = 8 см</text>
+          <g stroke="#60a5fa" stroke-width="2" filter="url(#glowMix)">
+            <line x1="100" y1="200" x2="100" y2="280"/>
+            <polygon points="100,200 94,210 106,210" fill="#60a5fa"/>
+            <polygon points="100,280 94,270 106,270" fill="#60a5fa"/>
+          </g>
+          <text id="lbl-brick-b" x="90" y="245" fill="#60a5fa" font-size="16" text-anchor="end">b = 3 см</text>
+          <g stroke="#60a5fa" stroke-width="2" filter="url(#glowMix)">
+            <line x1="330" y1="290" x2="420" y2="250"/>
+            <polygon points="420,250 408,250 413,260" fill="#60a5fa"/>
+            <polygon points="330,290 342,290 337,280" fill="#60a5fa"/>
+          </g>
+          <text id="lbl-brick-c" x="390" y="270" fill="#60a5fa" font-size="16">c = 2.5 см</text>
+        </svg>
+      </div>
+
+      <!-- ЦИЛИНДР -->
+      <div class="glass rounded-2xl p-6 shadow-neon-blue iso-bg">
+        <h3 class="text-xl font-bold mb-3">Цилиндр (V = π × r² × h)</h3>
+        <svg id="svg-cylinder" viewBox="0 0 560 360" class="w-full h-auto">
+          <defs>
+            <filter id="glowBlue"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g stroke="#60a5fa" fill="none" stroke-width="2.5" filter="url(#glowBlue)">
+            <ellipse cx="220" cy="110" rx="80" ry="22"/>
+            <ellipse cx="220" cy="250" rx="80" ry="22" opacity="0.55"/>
+            <line x1="140" y1="110" x2="140" y2="250"/>
+            <line x1="300" y1="110" x2="300" y2="250"/>
+          </g>
+          <g stroke="#22d3ee" stroke-width="2" filter="url(#glowBlue)">
+            <line x1="330" y1="110" x2="330" y2="250"/>
+            <polygon points="330,110 324,120 336,120" fill="#22d3ee"/>
+            <polygon points="330,250 324,240 336,240" fill="#22d3ee"/>
+          </g>
+          <text id="lbl-cyl-h" x="340" y="185" fill="#22d3ee" font-size="16">h = 10 см</text>
+          <g stroke="#22d3ee" stroke-width="2" filter="url(#glowBlue)">
+            <line x1="220" y1="110" x2="300" y2="110"/>
+            <polygon points="300,110 290,104 290,116" fill="#22d3ee"/>
+          </g>
+          <text id="lbl-cyl-r" x="260" y="95" fill="#22d3ee" font-size="16" text-anchor="middle">r = 2 см</text>
+        </svg>
+      </div>
+
+      <!-- МЕТОД ВЫТЕСНЕНИЯ (B + C) -->
+      <div class="glass rounded-2xl p-6 shadow-neon-blue iso-bg">
+        <h3 class="text-xl font-bold mb-3">Метод вытеснения: перетаскивание и анимация</h3>
+
+        <svg id="svg-displ" viewBox="0 0 560 360" class="w-full h-auto select-none">
+          <defs>
+            <filter id="glowBoth"><feGaussianBlur stdDeviation="2" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <!-- Маска внутренности мензурки для воды -->
+            <clipPath id="clipVesselLeft"><rect x="90" y="60" width="120" height="220" rx="10" ry="10"/></clipPath>
+            <clipPath id="clipVesselRight"><rect x="320" y="60" width="120" height="220" rx="10" ry="10"/></clipPath>
+          </defs>
+
+          <!-- Левая мензурка (V1, справочная) -->
+          <g filter="url(#glowBoth)">
+            <rect x="90" y="60" width="120" height="220" rx="10" ry="10" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+            <g clip-path="url(#clipVesselLeft)">
+              <rect id="water-v1" x="90" y="200" width="120" height="80" fill="#22d3ee22" stroke="#22d3eeaa" />
+            </g>
+            <g stroke="#22d3ee55">
+              <line x1="210" y1="120" x2="200" y2="120"/>
+              <line x1="210" y1="140" x2="200" y2="140"/>
+              <line x1="210" y1="160" x2="200" y2="160"/>
+              <line x1="210" y1="180" x2="200" y2="180"/>
+              <line x1="210" y1="200" x2="200" y2="200"/>
+              <line x1="210" y1="220" x2="200" y2="220"/>
+              <line x1="210" y1="240" x2="200" y2="240"/>
+            </g>
+            <text x="150" y="300" fill="#22d3ee" font-size="16" text-anchor="middle">V₁</text>
+          </g>
+
+          <!-- Правая мензурка (интерактивная) -->
+          <g filter="url(#glowBoth)">
+            <rect x="320" y="60" width="120" height="220" rx="10" ry="10" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+            <g clip-path="url(#clipVesselRight)">
+              <rect id="water-v2" x="320" y="200" width="120" height="80" fill="#60a5fa22" stroke="#60a5faaa"/>
+              <!-- Камешек (может быть как внутри, так и снаружи) -->
+              <g id="stoneGroup" cursor="grab">
+                <ellipse id="stone" cx="380" cy="40" rx="22" ry="14" fill="none" stroke="#60a5fa" stroke-width="2" stroke-dasharray="4 4"/>
+              </g>
+            </g>
+            <g stroke="#60a5fa55">
+              <line x1="440" y1="120" x2="430" y2="120"/>
+              <line x1="440" y1="140" x2="430" y2="140"/>
+              <line x1="440" y1="160" x2="430" y2="160"/>
+              <line x1="440" y1="180" x2="430" y2="180"/>
+              <line x1="440" y1="200" x2="430" y2="200"/>
+              <line x1="440" y1="220" x2="430" y2="220"/>
+              <line x1="440" y1="240" x2="430" y2="240"/>
+            </g>
+            <text x="380" y="300" fill="#60a5fa" font-size="16" text-anchor="middle">V₂</text>
+          </g>
+
+          <!-- Лэйбл ΔV -->
+          <text id="lbl-displ" x="280" y="330" fill="#22d3ee" font-size="18" text-anchor="middle">ΔV = V₂ − V₁ = 45 мл</text>
+        </svg>
+
+        <p class="text-sm mt-3 text-white/80">
+          <span class="text-neon-cyan">Интерактив:</span> потяните «камешек» мышью в правую мензурку.
+          Глубина погружения задаёт долю вытесненного объёма. Кнопка «Анимация погружения» плавно опустит камешек.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container mx-auto px-4 pb-12">
+    <div class="text-center text-sm text-white/70">
+      Учитель физики: Кунгозин Даулет Багдашұлы • Неон-сцены ©
+    </div>
+  </footer>
+
+  <!-- ES6+ ЛОГИКА -->
+  <script>
+    // ===== УТИЛИТЫ =====
+    const $ = id => document.getElementById(id);
+    const num = id => parseFloat($(id).value);
+    const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+    const fmt = v => (isFinite(v) ? Number(v.toFixed(2)) : '…');
+
+    // ===== ПОДПИСИ НА ФИГУРАХ =====
+    function applyDimsLabels(){
+      const a = num('ctl-a'), b = num('ctl-b'), c = num('ctl-c'), r = num('ctl-r'), h = num('ctl-h');
+      $('lbl-cube-a').textContent  = `a = ${fmt(a)} см`;
+      $('lbl-brick-a').textContent = `a = ${fmt(a)} см`;
+      $('lbl-brick-b').textContent = `b = ${fmt(b)} см`;
+      $('lbl-brick-c').textContent = `c = ${fmt(c)} см`;
+      $('lbl-cyl-r').textContent   = `r = ${fmt(r)} см`;
+      $('lbl-cyl-h').textContent   = `h = ${fmt(h)} см`;
+    }
+
+    // ===== МЕНЗУРКИ (масштаб мл -> пиксели) =====
+    const vessel = {
+      // Геометрия правой мензурки в SVG
+      x: 320, yTop: 60, width: 120, height: 220,
+      yBottom: 60 + 220, // 280
+      // Шкала пересчёта мл -> пиксели по высоте воды (по умолчанию vmax=240 мл)
+      pxPerMl(){ return this.height / Math.max(1, num('ctl-vmax')); },
+      // Превращаем V (мл) в y и высоту (px) для water rect
+      waterRectFromV(V){
+        const y = clamp(this.yBottom - V * this.pxPerMl(), this.yTop, this.yBottom);
+        return { y, h: clamp(this.yBottom - y, 0, this.height) };
+      }
+    };
+
+    // Левая мензурка (для V1)
+    function updateLeftVessel(){
+      const V1 = Math.max(0, num('ctl-v1'));
+      const { y, h } = (function(){
+        // yTop=60..yBottom=280, vmax - как у правой мензурки (для единого масштаба)
+        const pxPerMl = vessel.pxPerMl();
+        const y = clamp(280 - V1*pxPerMl, 60, 280);
+        return { y, h: clamp(280 - y, 0, 220) };
+      })();
+      const water1 = $('water-v1');
+      water1.setAttribute('y', y);
+      water1.setAttribute('height', h);
+    }
+
+    // ===== ПРАВАЯ МЕНЗУРКА: ПЕРЕТАСКИВАНИЕ (B) И АНІМАЦИЯ (C) =====
+    const stone = $('stone');
+    const stoneGroup = $('stoneGroup');
+    const water2 = $('water-v2');
+    const lblDispl = $('lbl-displ');
+
+    // Параметры камешка (внутренняя модель)
+    const stoneModel = {
+      // Эллипс (rx,ry) -> высоту считаем как 2*ry
+      rx: 22, ry: 14,
+      // Положение (cx,cy) в системе SVG
+      get cx(){ return parseFloat(stone.getAttribute('cx')); },
+      get cy(){ return parseFloat(stone.getAttribute('cy')); },
+      setPos(cx, cy){ stone.setAttribute('cx', cx); stone.setAttribute('cy', cy); },
+
+      // 0..1 — доля, насколько камешек погружён (по вертикали)
+      submersionFrac(){
+        // верх воды:
+        const waterTop = parseFloat(water2.getAttribute('y'));
+        // нижняя граница мензурки:
+        const vesselBottom = vessel.yBottom;
+        const center = this.cy;
+        const bottomOfStone = center + this.ry;
+        const topOfStone = center - this.ry;
+
+        // Если камень выше уровня воды полностью -> 0
+        if (bottomOfStone <= waterTop) return 0;
+        // Если камень полностью под водой -> 1
+        if (topOfStone >= waterTop) return 1;
+
+        // Иначе частично: часть высоты ниже waterTop
+        const submergedHeight = bottomOfStone - waterTop;
+        const totalHeight = 2 * this.ry;
+        return clamp(submergedHeight / totalHeight, 0, 1);
+      },
+
+      // Находится ли центр камня по x внутри мензурки (правой)
+      isInsideX(){
+        const cx = this.cx;
+        return cx >= vessel.x && cx <= (vessel.x + vessel.width);
+      },
+
+      // Находится ли по y внутри проёма мензурки
+      isInsideY(){
+        const cy = this.cy;
+        return cy >= vessel.yTop && cy <= vessel.yBottom;
+      },
+
+      // Действительно ли он в сосуде (для учёта вытеснения)
+      isInsideVessel(){
+        // Допускаем учёт вытеснения только если центр в пределах прямоугольника клипа
+        return this.isInsideX() && this.isInsideY();
+      }
+    };
+
+    // Текущее displaced volume (мл) по положению камня
+    function displacementByStone(){
+      const Vstone = Math.max(0, num('ctl-vstone')); // полный объём камешка
+      if (!stoneModel.isInsideVessel()) return 0;
+      return Vstone * stoneModel.submersionFrac();
+    }
+
+    // Обновление правой мензурки из V1 и положения камня
+    function updateRightVessel(){
+      const V1 = Math.max(0, num('ctl-v1'));
+      const disp = displacementByStone();
+      const V2 = V1 + disp;
+
+      const rect = vessel.waterRectFromV(V2);
+      water2.setAttribute('y', rect.y);
+      water2.setAttribute('height', rect.h);
+
+      lblDispl.textContent = `ΔV = V₂ − V₁ = ${Math.round(V2)} − ${Math.round(V1)} = ${Math.round(disp)} мл`;
+    }
+
+    // ===== Drag-n-Drop (B) =====
+    let dragging = false;
+    let dragOffset = { dx:0, dy:0 };
+    const svgDispl = $('svg-displ');
+
+    function svgPoint(evt){
+      const pt = svgDispl.createSVGPoint();
+      pt.x = evt.clientX; pt.y = evt.clientY;
+      const screenCTM = svgDispl.getScreenCTM();
+      return pt.matrixTransform(screenCTM.inverse());
+    }
+
+    stoneGroup.addEventListener('mousedown', (e)=>{
+      dragging = true;
+      stoneGroup.style.cursor = 'grabbing';
+      const p = svgPoint(e);
+      dragOffset.dx = stoneModel.cx - p.x;
+      dragOffset.dy = stoneModel.cy - p.y;
+    });
+    window.addEventListener('mouseup', ()=>{
+      dragging = false;
+      stoneGroup.style.cursor = 'grab';
+    });
+    window.addEventListener('mousemove', (e)=>{
+      if(!dragging) return;
+      const p = svgPoint(e);
+      const newCx = clamp(p.x + dragOffset.dx, 40, 520); // ограничения по холсту
+      const newCy = clamp(p.y + dragOffset.dy, 20, 340);
+      stoneModel.setPos(newCx, newCy);
+      updateRightVessel();
+    });
+
+    // ===== Анимация погружения (C) =====
+    let animId = null;
+    function animateImmersion(){
+      cancelAnimationFrame(animId);
+
+      // старт: над мензуркой
+      const start = { x: 380, y: 40 };
+      // конец: внутри мензурки, ниже уровня воды (полное погружение)
+      const end = { x: 380, y: 230 };
+
+      const duration = 1000; // мс
+      const t0 = performance.now();
+
+      function step(t){
+        const k = clamp((t - t0)/duration, 0, 1);
+        // ease
+        const e = 1 - Math.pow(1-k, 3);
+        const cx = start.x + (end.x - start.x)*e;
+        const cy = start.y + (end.y - start.y)*e;
+        stoneModel.setPos(cx, cy);
+        updateRightVessel();
+        if (k < 1) animId = requestAnimationFrame(step);
+      }
+      animId = requestAnimationFrame(step);
+    }
+
+    // ===== КНОПКИ/СОБЫТИЯ =====
+    $('btn-apply').addEventListener('click', ()=>{
+      applyDimsLabels();
+      updateLeftVessel();
+      updateRightVessel();
+    });
+    $('btn-reset').addEventListener('click', ()=>{
+      // Сброс вводов к значениям по умолчанию
+      $('ctl-a').value = 5; $('ctl-b').value = 3; $('ctl-c').value = 2.5;
+      $('ctl-r').value = 2; $('ctl-h').value = 10;
+      $('ctl-v1').value = 120; $('ctl-vstone').value = 45; $('ctl-vmax').value = 240;
+
+      // Сброс позиций
+      stoneModel.setPos(380, 40);
+      applyDimsLabels();
+      updateLeftVessel();
+      updateRightVessel();
+    });
+    $('btn-immersion').addEventListener('click', animateImmersion);
+
+    // ===== ПЕРВИЧНАЯ ИНИЦИАЛИЗАЦИЯ =====
+    (function init(){
+      applyDimsLabels();
+      updateLeftVessel();
+      updateRightVessel();
+    })();
+  </script>
+</body>
+</html>
